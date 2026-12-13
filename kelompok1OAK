@@ -1,0 +1,42 @@
+#include <Servo.h>
+ 
+Servo servoMain;
+int trigpin = 11; // Pin TRIG sensor HC-SR04
+int echopin = 10; // Pin ECHO sensor HC-SR04
+int distance;
+long duration;
+ 
+void setup() {
+    Serial.begin(9600);      // Menampilkan pembacaan jarak ke Serial Monitor laptop
+    servoMain.attach(9);     // Pin sinyal oranye/kuning servo di pin 9
+    pinMode(trigpin, OUTPUT);
+    pinMode(echopin, INPUT);
+    servoMain.write(0);      // Posisi awal tutup tertutup rapat (0 derajat)
+}
+ 
+void loop() {
+    // 1. Sensor memancarkan gelombang ultrasonik
+    digitalWrite(trigpin, LOW);
+    delayMicroseconds(2);
+    digitalWrite(trigpin, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(trigpin, LOW);
+ 
+    // 2. Tangkap pantulan gelombang suara
+    duration = pulseIn(echopin, HIGH);
+    distance = duration * 0.034 / 2;
+ 
+    // 3. Tampilkan hasil jarak ke Serial Monitor laptop
+    Serial.print("Jarak: ");
+    Serial.print(distance);
+    Serial.println(" cm");
+ 
+    // 4. Jika ada objek di jarak 3 cm sampai 24 cm, buka tutup
+    if (distance > 2 && distance < 25) {
+        servoMain.write(90);   // Putar servo ke 90 derajat (membuka tutup)
+        delay(800);            // Tahan terbuka selama 800 milidetik
+    } else {
+        servoMain.write(0);    // Tutup kembali ke 0 derajat
+        delay(20);             // Cek sensor lagi setiap 20 milidetik (respon instan)
+    }
+}
